@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mera Neta — Gwalior 2025</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">
+    <div class="logo-box">म</div>
+    <div><div class="logo-name">Mera <span>Neta</span></div><div class="logo-sub">ग्वालियर • Gwalior 2025</div></div>
+  </div>
+  <div class="lang-row">
+    <button class="lang-btn on" id="btn-hi" onclick="setLang('hi')">हिं</button>
+    <button class="lang-btn"    id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<div class="search-wrap" id="search-wrap">
+  <div class="search-row">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text" placeholder="नेता का नाम खोजें..." autocomplete="off" oninput="doSearch(this.value)" onfocus="doSearch(this.value)">
+    <button class="voice-btn" onclick="startVoice()" title="Voice Search" aria-label="Voice Search">🎤</button>
+  </div>
+  <div class="search-drop" id="search-drop" role="listbox"></div>
+</div>
+
+<div class="hero">
+  <div class="hero-badge"><span class="hero-dot"></span><span id="hero-badge">ग्वालियर • 2023–2025 Live Data</span></div>
+  <div class="hero-title" id="hero-title">जानो <em>अपने नेता को</em>,<br>सोचकर चुनो</div>
+  <div class="hero-sub" id="hero-sub">ECI affidavits + PRS data • पूर्णतः निष्पक्ष</div>
+  <div class="hero-stats">
+    <div class="h-stat"><div class="h-stat-n">6</div><div class="h-stat-l">VS Seats</div></div>
+    <div class="h-stat"><div class="h-stat-n">1</div><div class="h-stat-l">LS Seat</div></div>
+    <div class="h-stat"><div class="h-stat-n">ECI</div><div class="h-stat-l">Verified</div></div>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab-btn on" id="tab-btn-1" role="tab" aria-selected="true"  onclick="showTab('leaders')">🗳️ <span id="tab-lbl-1">नेता</span></button>
+  <button class="tab-btn"    id="tab-btn-2" role="tab" aria-selected="false" onclick="showTab('compare')">⚖️ <span id="tab-lbl-2">तुलना</span></button>
+  <button class="tab-btn"    id="tab-btn-3" role="tab" aria-selected="false" onclick="showTab('factcheck')">🔍 <span id="tab-lbl-3">अफवाह</span></button>
+  <button class="tab-btn"    id="tab-btn-4" role="tab" aria-selected="false" onclick="showTab('voter')">✅ <span id="tab-lbl-4">मतदाता</span></button>
+</div>
+
+<!-- LEADERS -->
+<div id="screen-leaders" class="pad-bottom" role="tabpanel">
+  <div class="seat-chips" id="seat-chips"></div>
+  <div class="src-banner">
+    <div class="src-dot"></div>
+    <div class="src-text" id="src-text">Source: <a href="https://myneta.info/MadhyaPradesh2023" target="_blank" rel="noopener">MyNeta.info</a> • <a href="https://affidavitarchive.nic.in" target="_blank" rel="noopener">ECI Affidavits 2008–2024</a> • <a href="https://prsindia.org" target="_blank" rel="noopener">PRS India</a></div>
+  </div>
+  <!-- FIX: seat-info moved OUTSIDE cand-list to prevent innerHTML wipe -->
+  <div class="seat-info-wrap">
+    <div class="seat-info" id="seat-info"></div>
+  </div>
+  <div class="cand-list" id="cand-list"></div>
+</div>
+
+<!-- COMPARE -->
+<div id="screen-compare" class="pad-bottom hidden" role="tabpanel">
+  <div class="cmp-section">
+    <div class="seat-info" id="cmp-hd">दो नेताओं की तुलना करें</div>
+    <div class="cmp-pickers">
+      <div class="cmp-pick" onclick="openPicker(0)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openPicker(0)">
+        <div class="cmp-hint" id="cmp-hint-a">नेता A चुनें</div>
+        <div class="cmp-name" id="pick-a">👆 टैप करें</div>
+        <div class="cmp-sub"  id="sub-a"></div>
+      </div>
+      <div><div class="vs-circle">VS</div></div>
+      <div class="cmp-pick" onclick="openPicker(1)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openPicker(1)">
+        <div class="cmp-hint" id="cmp-hint-b">नेता B चुनें</div>
+        <div class="cmp-name" id="pick-b">👆 टैप करें</div>
+        <div class="cmp-sub"  id="sub-b"></div>
+      </div>
+    </div>
+    <div id="cmp-result"></div>
+    <div class="cmp-disclaimer" id="cmp-disc">यह तुलना किसी को vote करने की सिफारिश नहीं — सिर्फ सार्वजनिक डेटा का विश्लेषण है।</div>
+  </div>
+</div>
+
+<!-- FACT CHECK -->
+<div id="screen-factcheck" class="pad-bottom hidden" role="tabpanel">
+  <div style="padding:12px 14px">
+    <div class="fc-form">
+      <div class="fc-head">
+        <h3 id="fc-h3">अफवाह / फेक न्यूज़ जांचें</h3>
+        <p  id="fc-p">WhatsApp message या दावा submit करें — text या image</p>
+      </div>
+      <div class="fc-tabs">
+        <button class="fc-tab on" onclick="switchFcTab('text',this)">✏️ Text</button>
+        <button class="fc-tab"    onclick="switchFcTab('image',this)">🖼️ Image Upload</button>
+      </div>
+      <div class="fc-body" id="fc-text-body">
+        <textarea class="fc-textarea" id="fc-input" placeholder="जैसे: 'Gwalior mein BJP ne ₹2 lakh cash har voter ko dene ka faisla kiya...'"></textarea>
+        <div class="fc-actions">
+          <button class="fc-submit" onclick="submitFC('text')">🔍 <span id="fc-sub-txt">जांचें</span></button>
+          <button class="fc-wa"     onclick="openWA()">📱 WhatsApp</button>
+          <span class="fc-note" id="fc-note">मुफ्त सेवा</span>
+        </div>
+        <div class="fc-result" id="fc-result"><h4>✅ Claim Submitted!</h4><p id="fc-result-txt"></p></div>
+      </div>
+      <div class="fc-body hidden" id="fc-image-body">
+        <div class="img-upload-area" id="img-upload-area" onclick="document.getElementById('img-file-input').click()" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)" role="button" tabindex="0" aria-label="Upload image">
+          <input type="file" id="img-file-input" accept="image/*" onchange="handleFileSelect(event)">
+          <div id="img-placeholder">
+            <div style="font-size:32px;margin-bottom:6px">🖼️</div>
+            <div style="font-size:13px;font-weight:600;color:var(--nv)" id="img-up-txt">Image upload करें</div>
+            <div style="font-size:11px;color:var(--gy);margin-top:3px"  id="img-up-sub">Screenshot या poster drag करें यहाँ</div>
+          </div>
+          <div id="img-preview-wrap" class="hidden"></div>
+        </div>
+        <div class="fc-actions">
+          <button class="fc-submit" onclick="submitFC('image')">🔍 जांचें</button>
+          <button class="fc-wa"     onclick="openWA()">📱 WhatsApp</button>
+        </div>
+        <div class="fc-result" id="fc-img-result"><h4>🖼️ Image Analysis Started</h4><p id="fc-img-result-txt"></p></div>
+      </div>
+    </div>
+    <div class="fc-section-title" id="fc-db-title">ग्वालियर की अफवाहें — जांचा हुआ डेटाबेस</div>
+    <div class="fc-filters" id="fc-filters"></div>
+    <div id="fc-cards"></div>
+    <div style="background:var(--wh);border:1px solid var(--br);border-radius:11px;padding:12px;margin-top:4px">
+      <div style="font-size:12px;font-weight:700;color:var(--nv);margin-bottom:10px" id="fc-tips-hd">🕵️ अफवाह कैसे पहचानें?</div>
+      <div id="fc-tips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VOTER -->
+<div id="screen-voter" class="pad-bottom hidden" role="tabpanel">
+  <div style="padding:12px 14px">
+    <div class="voter-card">
+      <div class="voter-head">
+        <h3 id="vc-h3">मतदाता सूची जांचें</h3>
+        <p  id="vc-p">नाम + Voter ID से constituency और MLA जानें</p>
+      </div>
+      <div class="voter-form">
+        <label class="f-label" id="lbl-name" for="vc-name">आपका पूरा नाम</label>
+        <input  class="f-input"  id="vc-name" type="text" placeholder="जैसे: राजेश कुमार शर्मा" autocomplete="name">
+        <label class="f-label" id="lbl-seat" for="vc-seat">विधानसभा सीट</label>
+        <select class="f-select" id="vc-seat">
+          <option value="">चुनें / Select</option>
+          <option value="015">ग्वालियर (015)</option>
+          <option value="016">ग्वालियर पूर्व (016)</option>
+          <option value="017">ग्वालियर दक्षिण (017)</option>
+          <option value="014">ग्वालियर ग्रामीण (014)</option>
+          <option value="018">भितरवार (018)</option>
+          <option value="019">डबरा SC (019)</option>
+        </select>
+        <label class="f-label" id="lbl-vid" for="vc-vid">Voter ID (optional — तेज़ detection)</label>
+        <input  class="f-input"  id="vc-vid"  type="text" placeholder="MP/03/015/XXXXXX" autocomplete="off" style="text-transform:uppercase">
+        <button class="btn-primary"   id="vc-btn" onclick="doVoterCheck()">🔍 नाम जांचें</button>
+        <button class="btn-secondary" id="vc-gps" onclick="useGPS()">📍 GPS से constituency detect करें</button>
+      </div>
+    </div>
+    <div class="voter-result" id="voter-result">
+      <div class="vr-top">
+        <div class="vr-icon">✅</div>
+        <div><div class="vr-title" id="vr-title">नाम मिला!</div><div class="vr-sub" id="vr-sub-txt">आपका नाम मतदाता सूची में है</div></div>
+      </div>
+      <div class="vr-rows">
+        <div class="vr-row"><span class="vr-key">नाम</span>          <span class="vr-val" id="vr-name"></span></div>
+        <div class="vr-row"><span class="vr-key">विधानसभा</span>    <span class="vr-val" id="vr-seat"></span></div>
+        <div class="vr-row"><span class="vr-key">बूथ नंबर</span>    <span class="vr-val" id="vr-booth"></span></div>
+        <div class="vr-row"><span class="vr-key">Voter ID</span>    <span class="vr-val" id="vr-id"></span></div>
+        <div class="vr-row"><span class="vr-key">वर्तमान MLA</span> <span class="vr-val" id="vr-mla" style="color:var(--or)"></span></div>
+      </div>
+      <div class="vr-link"><a href="https://voters.eci.gov.in" target="_blank" rel="noopener">🔗 ECI Voter Portal पर सत्यापित करें</a></div>
+    </div>
+    <div class="form6-card" style="margin-top:10px">
+      <div class="form6-head"><div class="form6-title" id="f6-title">⚠️ नाम नहीं मिला? यह करें:</div></div>
+      <div class="form6-body">
+        <div class="form6-sub" id="f6-sub">Form 6 से नाम वापस जुड़वाएं — यह आपका अधिकार है</div>
+        <div class="f6-step"><span class="f6-num">1</span><span class="f6-text"><strong>voters.eci.gov.in</strong> खोलें</span></div>
+        <div class="f6-step"><span class="f6-num">2</span><span class="f6-text"><strong>Form 6</strong> download करें — नाम, जन्मतिथि, पता भरें</span></div>
+        <div class="f6-step"><span class="f6-num">3</span><span class="f6-text">नजदीकी <strong>BLO / ERO office</strong> में जमा करें</span></div>
+        <div class="f6-step"><span class="f6-num">4</span><span class="f6-text">Helpline: <strong>1950</strong> (24×7 मुफ्त)</span></div>
+        <div class="sir-alert" id="sir-alert">⚠️ SIR 2025: अगर नाम 2025 voter list revision में delete हुआ — तुरंत appeal करें।</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detail-overlay" onclick="closeIfBackground('detail-overlay',event)" role="dialog" aria-modal="true" aria-labelledby="m-name">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeOverlay('detail-overlay')" aria-label="Close">✕</button>
+    <div class="m-hero" id="m-hero">
+      <div id="m-av" class="m-av"></div>
+      <div id="m-name" class="m-name"></div>
+      <div id="m-sub" class="m-sub"></div>
+      <div id="m-badges" class="m-badges"></div>
+    </div>
+    <div class="score-bar">
+      <div class="sbar-hd"><span class="sbar-lbl" id="sbar-lbl">पारदर्शिता स्कोर</span><span class="sbar-tag">✓ Public Data Only</span></div>
+      <div class="sbar-track"><div class="sbar-fill" id="sbar-fill"></div></div>
+      <div id="sbar-num" class="sbar-num"></div>
+      <div id="sbar-note" class="sbar-note">यह score voting recommendation नहीं — सिर्फ declared public data का analysis है।</div>
+    </div>
+    <div class="detail-sections" id="detail-sections"></div>
+  </div>
+</div>
+
+<!-- PICKER MODAL -->
+<div class="overlay" id="picker-overlay" onclick="closeIfBackground('picker-overlay',event)" role="dialog" aria-modal="true">
+  <div class="picker-modal">
+    <div class="picker-head">
+      <div class="picker-title" id="picker-title">नेता चुनें</div>
+      <button class="picker-close" id="picker-close" onclick="closeOverlay('picker-overlay')">✕ बंद करें</button>
+    </div>
+    <div class="picker-list" id="picker-list"></div>
+  </div>
+</div>
+
+<!-- VOICE INDICATOR -->
+<div class="voice-indicator" id="voice-indicator" aria-live="polite">
+  <span class="voice-dot"></span>
+  <span id="voice-txt">सुन रहा हूँ... बोलिए</span>
+</div>
+<!--app container-->
+
+  <div class="app-container">
+    <!-- ALL YOUR CONTENT -->
+  </div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" aria-label="Bottom navigation">
+  <button class="bn on" id="bn-leaders"   onclick="showTab('leaders')"   aria-label="Leaders">  <div class="bn-ic">🗳️</div><div class="bn-lb" id="bn-lb-1">नेता</div>    </button>
+  <button class="bn"    id="bn-compare"   onclick="showTab('compare')"   aria-label="Compare">  <div class="bn-ic">⚖️</div><div class="bn-lb" id="bn-lb-2">तुलना</div>   </button>
+  <button class="bn"    id="bn-factcheck" onclick="showTab('factcheck')" aria-label="Fact Check"><div class="bn-ic">🔍</div><div class="bn-lb" id="bn-lb-3">अफवाह</div>  </button>
+  <button class="bn"    id="bn-voter"     onclick="showTab('voter')"     aria-label="Voter">    <div class="bn-ic">✅</div><div class="bn-lb" id="bn-lb-4">मतदाता</div> </button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+
+
+</html>
